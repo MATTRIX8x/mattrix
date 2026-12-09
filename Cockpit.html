@@ -59,7 +59,7 @@
 <div class="wrap">
 
 <header>
-  <div class="ey">MATTRIX 8x &nbsp;/&nbsp; MetaTrader 5 &nbsp;/&nbsp; v1.33</div>
+  <div class="ey">MATTRIX 8x &nbsp;/&nbsp; MetaTrader 5 &nbsp;/&nbsp; v1.36</div>
   <h1>Cockpit</h1>
   <div class="sub">Where price sits, what the timeframes say, and whether the two agree &mdash; on one screen, on any symbol.</div>
   <div class="motto">IN CHART VERITAS</div>
@@ -72,11 +72,12 @@
 <p>A candle count means something different on every timeframe &mdash; 70 candles are six hours on M5 and a quarter of a year on D1. The window can therefore follow the calendar instead.</p>
 <table>
   <tr><th>Setting</th><th>Window</th></tr>
-  <tr><td class="s">Auto</td><td>By chart timeframe: up to M15 the current day, up to H4 the current week, up to D1 the current month. Above D1 the fixed count applies.</td></tr>
-  <tr><td class="s">Today / This week / This month</td><td>You set the anchor.</td></tr>
-  <tr><td class="s">Fixed bar count</td><td>The classic behaviour.</td></tr>
+  <tr><td class="s">Auto</td><td>By chart timeframe: up to M15 the current day, up to H4 the current week, D1 the current month. W1 the current year &mdash; plus the previous year while it holds fewer than 26 weekly candles. MN the current year plus the three previous years.</td></tr>
+  <tr><td class="s">Today / This week / This month / This year</td><td>You set the anchor.</td></tr>
+  <tr><td class="s">Fixed bar count</td><td>The classic behaviour; the bar count (<span class="k">LookbackBars</span>) applies only here.</td></tr>
 </table>
-<p>Monday morning and the first of the month hold too few candles for a meaningful range, so whole previous periods are added until the minimum is reached. The tag beside the countdown shows what you are actually looking at: <code>M2D+2 49</code> means month-to-date plus two earlier months, 49 candles in total.</p>
+<p>Monday morning and the first of the month hold too few candles for a meaningful range, so whole previous periods are added until the minimum is reached. The tag beside the countdown shows what you are actually looking at: <code>M2D+2 49</code> means month-to-date plus two earlier months, 49 candles in total; <code>Y2D+1 53</code> on W1 means this year plus the previous one.</p>
+<p>A year window starts with the <b>first candle opened on or after 1 January</b>. A weekly candle that opened in the last days of December belongs to the old year.</p>
 <p>Within the window, the upper and lower <b>zones</b> mark the top and bottom slice of the range. They are drawn from candle bodies by default, so wicks stand out as rejections rather than defining the edge.</p>
 
 <h2><span class="n">03</span>The three lines, bottom right</h2>
@@ -87,6 +88,7 @@
 <h2><span class="n">04</span>The timeframe column</h2>
 <p>M1 through MN, each showing <code>UP</code>, <code>DN</code> or <code>~</code>. The rule is strict on purpose: <b>UP</b> needs price above the EMA50 <i>and</i> that EMA rising. One condition alone gives <code>~</code>. A single timeframe reading <code>DN</code> inside an otherwise rising column is not a contradiction &mdash; it is a correction on that scale.</p>
 <p>D1, W1 and MN also show their performance from the previous close to the current bid.</p>
+<p>Below MN, <b>YTD</b> shows the move since the previous year&rsquo;s last daily close, with <code>UP</code> or <code>DN</code> by its sign &mdash; an EMA of yearly candles would need decades of history. MN and YTD are derived from the D1 series, so they also work on synthetic symbols without monthly history; until that series is up to date they show <code>--</code> rather than a value from a stale cache. <span class="k">YTD row</span> switches it off.</p>
 
 <h2><span class="n">05</span>The barometer</h2>
 <p>The bar beside those three rows answers the question the other readings leave open: <b>is this a good place to join?</b> It multiplies the bias direction by how favourably price sits inside the window.</p>
@@ -116,7 +118,7 @@
 
 <footer>
   <span>&copy; Matthias Scholz &middot; <a href="https://mattrix8x.com" style="color:inherit">mattrix8x.com</a></span>
-  <span>Cockpit v1.33 &middot; Quick Manual</span>
+  <span>Cockpit v1.36 &middot; Quick Manual</span>
 </footer>
 
 </div>
