@@ -59,7 +59,7 @@
 <div class="wrap">
 
 <header>
-  <div class="ey">MATTRIX 8x &nbsp;/&nbsp; MetaTrader 5 &nbsp;/&nbsp; v1.22</div>
+  <div class="ey">MATTRIX 8x &nbsp;/&nbsp; MetaTrader 5 &nbsp;/&nbsp; v1.27</div>
   <h1>Basket Strength</h1>
   <div class="sub">Reads one basket at a glance: how far it has moved, how many of its legs agree, and which leg leads.</div>
   <div class="motto">IN CHART VERITAS</div>
@@ -74,9 +74,9 @@
       <li>Basket move (big number) + unit</li>
       <li><b>Coherence</b> — how many legs agree</li>
       <li>Signal label (CHOPPY &rarr; MIXED &rarr; STRONG &rarr; EXTREME, or DIVERGENT)</li>
-      <li>Every leg with arrow and value, sorted</li>
+      <li>Every leg with arrow and value, sorted (with a short delay, so the order does not jump)</li>
       <li>Info line: basket move in <b>ATR units</b> and <b>activity</b></li>
-      <li>An <b>exposure dot</b> on legs you hold</li>
+      <li>A <b>position symbol</b> on legs you hold &mdash; direction, origin, count</li>
     </ul>
   </div>
   <div class="card">
@@ -102,17 +102,21 @@
   <tr><td class="s">#EUR &hellip; #JPY</td><td>7 pairs</td><td>pips</td></tr>
   <tr><td class="s">#RON / #ROFF</td><td>8 pairs</td><td>pips</td></tr>
   <tr><td class="s">Any other # chart</td><td>up to 8 members</td><td>pips or %</td></tr>
+  <tr><td class="s">#FIX</td><td>all 28 pairs, each long</td><td>pips</td></tr>
   <tr><td class="s">EURUSD, AUDJPY &hellip;</td><td>7 pairs of the base or quote currency</td><td>pips</td></tr>
-  <tr><td class="s">#FIX</td><td>&mdash;</td><td>CLS lines only, no panel</td></tr>
 </table>
 <p><b>On a broker pair</b> the panel shows the <b>base</b> basket first &mdash; <code>#EUR</code> on EURUSD. The header carries a <code>&harr;</code>; click it to switch to the <b>quote</b> basket (header turns amber). The choice is remembered per chart. One basket at a time keeps the panel narrow; compare both by switching, or open the two <code>#</code> charts side by side.</p>
 <p><b>Custom baskets need no configuration.</b> The members are read from the synthetic symbol&rsquo;s own <b>description</b> — the list SyntheticCharts writes there (<code>AMD+CSCO+CVX+JNJ+&hellip;</code>). Free text in the description is ignored, so a prefix like <code>MyTop8:</code> does no harm. Change the synthetic and the panel follows; there is no list to keep in sync.</p>
+<p><b>Short names in the description.</b> The description field is limited in length, and many brokers name their index CFDs with an extension (<code>US30.cash</code>, <code>GER40.cash</code>). You can write the short name in the description (<code>US30+US100+GER40+&hellip;</code>): each name is matched against the symbols in the synthetic&rsquo;s <b>formula</b> &mdash; a symbol that equals the name or starts with it followed by <code>.</code>, <code>_</code> or <code>-</code>. <code>US30</code> finds <code>US30.cash</code>; <code>US500</code> does not find <code>US5000</code>. The table shows the short name, clicks and positions use the broker symbol. AutoQuickTrade resolves the members the same way.</p>
+<p><b>#FIX</b> is the plain sum of all 28 pair prices (JPY pairs divided by 100), so it is shown with its 28 pairs as legs, each long, in pips &mdash; the pip sum of the legs equals the chart&rsquo;s move. With 10 or more legs the coherence label is shortened to <code>Coh:</code>.</p>
 <div class="safe"><b>The unit picks itself.</b> If every member is an FX pair, the panel measures in <b>pips</b> — the familiar behaviour. As soon as one member is not FX (a stock, index or metal), it switches to <b>percent</b>, because a $1 move means something entirely different on a $170 share than on a $610 one. Percent legs are measured against the <b>previous close</b>, the way any quote screen does it, so gaps are counted properly.</div>
-<p><b>You can override it.</b> <span class="k">Leg values shown in</span> forces <b>pips</b>, <b>points</b> or <b>percent</b> regardless of what the basket holds; the default <b>Auto</b> is the behaviour described above. Points are the natural way to read an index leg — but be aware that a point on an instrument quoted near 44,000 and one quoted near 2,400 are the same number and a very different move, so the basket total will follow whichever member carries the largest figures. For mixed baskets percent stays the honest choice, and forcing pips or points on one is noted in the journal rather than blocked.</p>
+<p><b>You can override it.</b> <span class="k">Unit</span> offers the same list as Session Candles: <b>Auto</b> (pips for FX, percent for # baskets with non-FX members, points otherwise), <b>Pips</b>, <b>Points (price move)</b>, <b>Percent</b> and <b>Custom factor</b> (price move &times; factor). Points are the <b>price move</b> itself &mdash; an index that moved 125 shows 125, not the broker&rsquo;s 12,500 points. From a price of 1,000 (indices, BTC) points and factor values are shown without decimals; <span class="k">Decimals</span> overrides that.</p>
+<p>Points are the natural way to read an index leg &mdash; but a point on an instrument quoted near 44,000 and one quoted near 2,400 are the same number and a very different move, so the basket total follows whichever member carries the largest figures. For mixed baskets percent stays the honest choice; forcing pips or points on one is noted in the journal rather than blocked.</p>
 
 <h2><span class="n">04</span>Reading the panel</h2>
 <p><b>The big number</b> is the basket move for the current bar. For a currency basket it is the summed pip move of all legs; for a custom basket it is taken from the synthetic series itself, so it reflects exactly the weighting your basket is built with.</p>
 <p><b>Leg names.</b> A pair in which the basket currency is the <i>quote</i> is counted inverted and shown reversed in brackets: EURUSD in the USD basket appears as <code>(USDEUR)</code>, so every value reads in the basket&rsquo;s direction. Values that round to zero show <code>0</code>, without a sign.</p>
+<p><b>Sort order.</b> Legs are sorted strongest first. A new order is applied only after it has persisted for <span class="k">Sort delay</span> seconds (default 2), so two legs swapping places for a moment do not make the table jump. The values themselves update immediately &mdash; for that short time a smaller value can sit above a larger one.</p>
 <p><b>Coherence</b> is the count that matters: <code>6/7</code> means six of seven legs point the same way. It is the difference between a currency being <i>bought across the board</i> and a single cross running away.</p>
 <table>
   <tr><th>Signal</th><th>Meaning</th></tr>
@@ -134,7 +138,15 @@
 <div class="note"><b>Tick volume is not traded volume.</b> It counts price updates from your broker&rsquo;s feed, so its level differs between brokers. The ratio against its own history is what carries information; early in a bar it reads low, because the bar is still filling.</div>
 
 <h2><span class="n">06</span>Positions and charts</h2>
-<p><b>The exposure dot</b> to the right of each value shows where you are actually positioned. <b>Filled</b> means a position carrying your <span class="k">EA Magic Number</span>, <b>hollow</b> means someone else's magic on the same symbol — a manual trade, or another EA. Green is floating profit, red floating loss, grey means too close to zero to say: commission is not readable from an open position, so a sign that small would be a guess. Legs you do not hold show nothing.</p>
+<p><b>The position symbol</b> to the right of each value shows where you are actually positioned. The <b>shape</b> gives the direction in <b>basket terms</b> &mdash; a buy on a bracketed leg is a short of the basket currency, e.g. a buy of USDJPY in the JPY basket:</p>
+<table>
+  <tr><th>Basket direction</th><th>Own magic</th><th>Other positions only</th></tr>
+  <tr><td>Long</td><td class="s">&#9679;</td><td class="s">&#9675;</td></tr>
+  <tr><td>Short</td><td class="s">&#9632;</td><td class="s">&#9633;</td></tr>
+  <tr><td>Long and short</td><td class="s">&#9830;</td><td class="s">&#9674;</td></tr>
+</table>
+<p><b>Filled</b> means at least one position carries your <span class="k">EA Magic Number</span>; <b>hollow</b> means only other positions on that symbol &mdash; a manual trade, or another EA. The small number right of the symbol counts the positions with your magic. Colour is the floating result of all positions on the symbol: green profit, red loss, grey too close to zero to say &mdash; commission is not readable from an open position, so a sign that small would be a guess. Legs you do not hold show nothing.</p>
+<div class="note"><b>Positions are counted per symbol.</b> A GBP-basket short opens a sell on GBPUSD; the #FIX table then shows a square on GBPUSD too, although no #FIX trade runs. Which basket a position belongs to cannot be told from the symbol when all baskets share one magic number.</div>
 <p><b>The leg list</b> is sorted strongest first, so the leader and the laggard are always at the ends. Click any leg name to open that pair&rsquo;s chart in the timeframe and template you configured.</p>
 <div class="safe"><b>Who opens the chart.</b> With <span class="k">Let AutoQuickTrade open the chart</span> on (the default), the click becomes a request and an <b>AutoQuickTrade</b> opens the chart instead. That matters: a chart opened by an EA inherits permission to trade, one opened by an indicator does not. If no AutoQuickTrade answers within three seconds, Basket Strength opens the chart itself and says so &mdash; the chart appears, but the EA on it will not be allowed to trade until you enable it by hand.</div>
 <div class="note"><b>The new chart brings its own settings.</b> Magic number, lot mode, risk and SL/TP on the chart you just opened come from the <b>template</b> named below &mdash; not from the basket chart you clicked on. Nothing is copied across. Keep that template in step with how you want those pair charts to trade, and glance at the panel before you act on a chart that just appeared.</div>
@@ -147,7 +159,10 @@
 <table>
   <tr><th>Setting</th><th>Note</th></tr>
   <tr><td class="s">Broker suffix</td><td>e.g. <code>.a</code> — leave empty if your symbols have none.</td></tr>
-  <tr><td class="s">Leg values shown in</td><td>Auto / pips / points / percent. Auto picks pips for an all-FX basket, percent otherwise.</td></tr>
+  <tr><td class="s">Unit</td><td>Auto / Pips / Points (price move) / Percent / Custom factor. Auto picks pips for an all-FX basket, percent for # baskets with non-FX members.</td></tr>
+  <tr><td class="s">Custom factor</td><td>Multiplier on the price move in &ldquo;Custom factor&rdquo; mode (default 1).</td></tr>
+  <tr><td class="s">Decimals</td><td>Decimals for points / factor; &minus;1 = auto (none from a price of 1,000).</td></tr>
+  <tr><td class="s">Sort delay</td><td>Seconds a new leg order must persist before the table re-sorts (default 2; 0 = immediately).</td></tr>
   <tr><td class="s">Momentum lookback</td><td>Bars used for the momentum reading (default 50).</td></tr>
   <tr><td class="s">EXTREME judged in</td><td>ATR units (default) or a fixed value in the leg unit, as before v1.22.</td></tr>
   <tr><td class="s">Momentum extreme threshold (ATR / fixed)</td><td>6 ATR, or 60 in the leg unit (pips, points or %).</td></tr>
@@ -156,7 +171,7 @@
   <tr><td class="s">Panel X / Y offset</td><td>Position from the top-right corner. Keep Y &ge; 50 so the EA label stays clear.</td></tr>
   <tr><td class="s">Chart timeframe / template</td><td>Used when you click a leg to open its chart. The template also decides how that chart trades.</td></tr>
   <tr><td class="s">Let AutoQuickTrade open the chart</td><td>Default on. Keeps Algo Trading alive on the new chart. Off &rarr; the indicator opens it and the EA there stays blocked.</td></tr>
-  <tr><td class="s">EA Magic Number</td><td>Must match the EA whose basket you want drawn as CLS lines.</td></tr>
+  <tr><td class="s">EA Magic Number</td><td>Must match the EA whose basket you want drawn as CLS lines. Also decides filled vs. hollow position symbols and the position count.</td></tr>
 </table>
 
 <h2><span class="n">09</span>How to use it</h2>
@@ -169,7 +184,7 @@
 
 <footer>
   <span>&copy; Matthias Scholz &middot; mattrix8x.com</span>
-  <span>Basket Strength v1.22 &middot; Quick Manual</span>
+  <span>Basket Strength v1.27 &middot; Quick Manual</span>
 </footer>
 
 </div>
